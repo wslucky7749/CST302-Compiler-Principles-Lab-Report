@@ -1,7 +1,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
-
 #include "mat_raw.h"
 
 double **alloc_mat(int rows, int cols)
