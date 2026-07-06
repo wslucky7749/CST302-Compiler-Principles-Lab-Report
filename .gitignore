@@ -5,8 +5,8 @@
 
 # Ignore Lex and Yacc auto-generated source files
 lex.yy.c
-y.tab.c
-y.tab.h
+yacc.tab.c
+yacc.tab.h
 
 # Prerequisites
 *.d
