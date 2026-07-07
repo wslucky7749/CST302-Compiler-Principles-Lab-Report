@@ -13,7 +13,7 @@ int yylex();
 }
 
 %token <val> NUMBER
-%token EIGENVAL
+%token EIGENVAL EIGENVEC
 %type <matrix> matrix_expr
 
 %left '+' '-'
@@ -43,6 +43,10 @@ matrix_expr:
         m[1][1]=$8;
 
         $$ = m;
+    }
+    
+    | '(' matrix_expr ')' {
+        $$ = $2; 
     }
 
     | matrix_expr '+' matrix_expr {
@@ -79,7 +83,12 @@ matrix_expr:
     }
     | EIGENVAL matrix_expr {
     int err = 0;
-    print_eigenvalue_mat_raw_2x2($2, &err);
+    print_eigen_mat_raw_2x2($2, 1, &err);
+    $$=$2;
+    }
+    | EIGENVEC matrix_expr {
+    int err = 0;
+    print_eigen_mat_raw_2x2($2, 2, &err);
     $$=$2;
     };
 
@@ -93,7 +102,7 @@ int main() {
     printf("Welcome to Matrix Operation Compiler!\n");
     printf("This Compiler Currently Only Support 2x2 Matrix.\n");
     printf("Operation 1: Addition(+), Subtraction(-), Multiplication(*), Determinant(|[Matrix]|), Transpose([Matrix]')\n");
-    printf("Operation 2: Eigenvalue(EIGENVAL[Matrix])\n");
+    printf("Operation 2: Eigenvalue(EIGENVAL[Matrix]), Eigenvector(EIGENVEC[Matrix])\n");
     printf("Enter Operation (Example: Addition: [1,2;3,4]+[5,6;7,8]):\n");
     return yyparse();
 }

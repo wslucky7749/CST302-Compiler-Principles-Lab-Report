@@ -16,5 +16,5 @@ double **pow_mat_raw(double **mat, double power, int rows, int *err);
 double det_mat_raw(double **mat, int rows, int *err);
 double **inv_mat_raw(double **mat, int rows, int *err);
 double **trp_mat_raw(double **mat, int rows, int cols, int *err);
-void print_eigenvalue_mat_raw_2x2(double **mat, int *err);
+void print_eigen_mat_raw_2x2(double **mat, int mode, int *err);
 #endif

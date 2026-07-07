@@ -470,8 +470,8 @@ double **trp_mat_raw(double **mat, int rows, int cols, int *err) {
     return trp;
 }
 
-void print_eigenvalue_mat_raw_2x2(double **mat, int *err){
-    if (!mat)
+void print_eigen_mat_raw_2x2(double **mat, int mode, int *err){
+    if (!mat||mode<1||mode>2)
     {
         fprintf(stderr, "Matrix Error: invalid input\n");
         *err = 1;
@@ -487,15 +487,54 @@ void print_eigenvalue_mat_raw_2x2(double **mat, int *err){
     double det = (a*d)-(b*c);
     double discriminant = (trace*trace)-(4*det);
 
+    double l1, l2, real, imag;
+    int is_complex = 0;
+
     if (discriminant >= 0) {
-        double l1 = (trace + sqrt(discriminant)) / 2.0;
-        double l2 = (trace - sqrt(discriminant)) / 2.0;
-        printf("Eigenvalue 1 = %.4f\n", l1);
-        printf("Eigenvalue 2 = %.4f\n", l2); 
+        l1 = (trace + sqrt(discriminant))/2;
+        l2 = (trace - sqrt(discriminant))/2;
     } else {
-        double real = trace / 2.0;
-        double imaginary = sqrt(-discriminant) / 2.0;
-        printf("Eigenvalue 1 = %.4f + %.4fi\n", real, imaginary);
-        printf("Eigenvalue 2 = %.4f - %.4fi\n", real, imaginary);
+        is_complex = 1;
+        real = trace/2;
+        imag = sqrt(-discriminant)/2;
     }
+
+    if (mode == 1){
+        if (is_complex == 0) {
+            printf("Eigenvalue 1 = %.4f\n", l1);
+            printf("Eigenvalue 2 = %.4f\n", l2); 
+        } else {
+            printf("Eigenvalue 1 = %.4f + %.4fi\n", real, imag);
+            printf("Eigenvalue 2 = %.4f - %.4fi\n", real, imag);
+        }
+    } else if (mode == 2) {
+        if (is_complex == 0) {
+            if (b != 0) {
+                double v1_x = l1-d;
+                double v1_y = c;
+                double v2_x = l2-d;
+                double v2_y = c;
+                printf("For Eigenvalue 1 = %.4f: Eigenvector 1 = [%.4f, 1.0000]\n", l1, v1_x/v1_y);
+                printf("For Eigenvalue 2 = %.4f: Eigenvector 2 = [%.4f, 1.0000]\n", l2, v2_x/v2_y);
+            } else if (c != 0) {
+                if (fabs(l1 - d) < 1e-5) {
+                    printf("For Eigenvalue 1 = %.4f: Eigenvector 1 = [0.0000, 1.0000]\n", l1);
+                    printf("For Eigenvalue 2 = %.4f: Eigenvector 2 = [1.0000, %.4f]\n", l2, c/(l2-d));
+                } else {
+                    printf("For Eigenvalue 1 = %.4f: Eigenvector 1 = [1.0000, %.4f]\n", l1, c/(l1-d));
+                    printf("For Eigenvalue 2 = %.4f: Eigenvector 2 = [0.0000, 1.0000]\n", l2);
+                }
+            } else {
+                printf("For Eigenvalue 1 = %.4f: Eigenvector 1 = [1.0000, 0.0000]\n", l1);
+                printf("For Eigenvalue 2 = %.4f: Eigenvector 2 = [0.0000, 1.0000]\n", l2);
+            }
+        } else {
+            printf("Eigenvalue 1 = %.4f + %.4fi\n", real, imag);
+            printf("Eigenvalue 2 = %.4f - %.4fi\n", real, imag);
+            printf("Eigenvector with Complex Number Currently is not Supported.\n"); 
+        }
+    }
+    
 }
+
+
