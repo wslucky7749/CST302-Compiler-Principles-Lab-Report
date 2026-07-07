@@ -469,3 +469,33 @@ double **trp_mat_raw(double **mat, int rows, int cols, int *err) {
 
     return trp;
 }
+
+void print_eigenvalue_mat_raw_2x2(double **mat, int *err){
+    if (!mat)
+    {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return;
+    }
+
+    double a = mat[0][0];
+    double b = mat[0][1];
+    double c = mat[1][0];
+    double d = mat[1][1];
+
+    double trace = a+d;
+    double det = (a*d)-(b*c);
+    double discriminant = (trace*trace)-(4*det);
+
+    if (discriminant >= 0) {
+        double l1 = (trace + sqrt(discriminant)) / 2.0;
+        double l2 = (trace - sqrt(discriminant)) / 2.0;
+        printf("Eigenvalue 1 = %.4f\n", l1);
+        printf("Eigenvalue 2 = %.4f\n", l2); 
+    } else {
+        double real = trace / 2.0;
+        double imaginary = sqrt(-discriminant) / 2.0;
+        printf("Eigenvalue 1 = %.4f + %.4fi\n", real, imaginary);
+        printf("Eigenvalue 2 = %.4f - %.4fi\n", real, imaginary);
+    }
+}

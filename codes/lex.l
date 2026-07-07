@@ -15,7 +15,8 @@
 "*"                    { return'*'; }
 "|"                    { return'|'; }
 "'"                    { return'\''; }
-[0-9]+(\.[0-9]+)?      { yylval.val = atof(yytext); return NUMBER; }
+"EIGENVAL"             { return EIGENVAL; }
+-?[0-9]+(\.[0-9]+)?      { yylval.val = atof(yytext); return NUMBER; }
 [ \t]                  { }
 "\n"                   { return '\n'; }
 .                      { printf("Invalid Character: %s\n",yytext); }
