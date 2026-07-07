@@ -451,3 +451,21 @@ double **inv_mat_raw(double **mat, int rows, int *err)
     free_mat(aug, n);
     return result;
 }
+
+double **trp_mat_raw(double **mat, int rows, int cols, int *err) {
+    if (!mat || rows <= 0 || cols <= 0)
+    {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return NULL;
+    }
+
+    double **trp = zero_mat_raw(cols, rows, err);
+    for (int i=0; i<rows; i++){
+        for (int j=0; j<cols; j++){
+            trp[j][i]=mat[i][j];
+        }
+    }
+
+    return trp;
+}

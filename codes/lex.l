@@ -14,6 +14,7 @@
 "-"                    { return'-'; }
 "*"                    { return'*'; }
 "|"                    { return'|'; }
+"'"                    { return'\''; }
 [0-9]+(\.[0-9]+)?      { yylval.val = atof(yytext); return NUMBER; }
 [ \t]                  { }
 "\n"                   { return '\n'; }

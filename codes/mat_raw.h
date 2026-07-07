@@ -15,4 +15,5 @@ double **mul_mat_raw(double **mat_a, double **mat_b, int rows_a, int cols_a, int
 double **pow_mat_raw(double **mat, double power, int rows, int *err);
 double det_mat_raw(double **mat, int rows, int *err);
 double **inv_mat_raw(double **mat, int rows, int *err);
+double **trp_mat_raw(double **mat, int rows, int cols, int *err);
 #endif

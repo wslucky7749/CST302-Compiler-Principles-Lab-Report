@@ -70,6 +70,11 @@ matrix_expr:
         double result = det_mat_raw($2, 2, &err); 
         printf("\nDeterminant Evaluation: %f\n", result);
         $$ = $2;
+    }
+    | matrix_expr '\'' {
+        int err = 0;
+        $$ = trp_mat_raw($1, 2, 2, &err);
+        free_mat($1, 2);
     };
 
 %%
@@ -81,7 +86,7 @@ void yyerror(const char *s) {
 int main() {
     printf("Welcome to Matrix Operation Compiler!\n");
     printf("This Compiler Currently Only Support 2x2 Matrix.\n");
-    printf("Operation: Addition(+), Subtraction(-), Multiplication(*), Determinant(||)\n");
+    printf("Operation: Addition(+), Subtraction(-), Multiplication(*), Determinant(||), Transpose(')\n");
     printf("Enter Operation (Example: Addition: [1,2;3,4]+[5,6;7,8]):\n");
     return yyparse();
 }
