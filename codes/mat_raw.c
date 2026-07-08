@@ -1,7 +1,9 @@
-#include <math.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
 #include "mat_raw.h"
+
+// ============ MEMORY MANAGEMENT ============
 
 double **alloc_mat(int rows, int cols)
 {
@@ -10,7 +12,6 @@ double **alloc_mat(int rows, int cols)
     {
         mat[i] = malloc(cols * sizeof(double));
     }
-
     return mat;
 }
 
@@ -23,7 +24,7 @@ void free_mat(double **mat, int rows)
     free(mat);
 }
 
-double **cpy_mat(double **mat, int rows, int cols, int *err) // whatever is returned, needs to be freed
+double **cpy_mat(double **mat, int rows, int cols, int *err)
 {
     double **new = alloc_mat(rows, cols);
     if (!new) {
@@ -38,9 +39,82 @@ double **cpy_mat(double **mat, int rows, int cols, int *err) // whatever is retu
             new[i][j] = mat[i][j];
         }
     }
-
     return new;
 }
+
+// ============ MATRIX CREATION ============
+
+double **zero_mat_raw(int rows, int cols, int *err)
+{
+    if (rows <= 0 || cols <= 0) {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return NULL;
+    }
+
+    double **result = alloc_mat(rows, cols);
+    if (!result) {
+        fprintf(stderr, "Memory Error: allocation failed\n");
+        *err = 1;
+        return NULL;
+    }
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            result[i][j] = 0;
+        }
+    }
+    return result;
+}
+
+double **ones_mat_raw(int rows, int cols, int *err)
+{
+    if (rows <= 0 || cols <= 0) {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return NULL;
+    }
+
+    double **result = alloc_mat(rows, cols);
+    if (!result) {
+        fprintf(stderr, "Memory Error: allocation failed\n");
+        *err = 1;
+        return NULL;
+    }
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            result[i][j] = 1;
+        }
+    }
+    return result;
+}
+
+double **ident_mat_raw(int rows, int *err)
+{
+    if (rows <= 0) {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return NULL;
+    }
+
+    double **result = zero_mat_raw(rows, rows, err);
+    if (!result) {
+        fprintf(stderr, "Memory Error: allocation failed\n");
+        *err = 1;
+        return NULL;
+    }
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < rows; j++) {
+            if (i == j) {
+                result[i][j] = 1;
+            }
+        } 
+    }
+    return result;
+}
+
+// ============ PRINT FUNCTIONS ============
 
 void print_mat(double **mat, int rows, int cols, int *err)
 {
@@ -73,77 +147,7 @@ void print_mat(double **mat, int rows, int cols, int *err)
     printf("]\n");
 }
 
-double **zero_mat_raw(int rows, int cols, int *err)
-{
-    if (rows <= 0 || cols <= 0) {
-        fprintf(stderr, "Matrix Error: invalid input\n");
-        *err = 1;
-        return NULL;
-    }
-
-    double **result = alloc_mat(rows, cols);
-    if (!result) {
-        fprintf(stderr, "Memory Error: allocation failed\n");
-        *err = 1;
-        return NULL;
-    }
-
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            result[i][j] = 0;
-        }
-    }
-    
-    return result;
-}
-
-double **ones_mat_raw(int rows, int cols, int *err)
-{
-    if (rows <= 0 || cols <= 0) {
-        fprintf(stderr, "Matrix Error: invalid input\n");
-        *err = 1;
-        return NULL;
-    }
-
-    double **result = alloc_mat(rows, cols);
-    if (!result) {
-        fprintf(stderr, "Memory Error: allocation failed\n");
-        *err = 1;
-        return NULL;
-    }
-
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            result[i][j] = 1;
-        }
-    }
-
-    return result;
-}
-
-double **ident_mat_raw(int rows, int *err)
-{
-    if (rows <= 0) {
-        fprintf(stderr, "Matrix Error: invalid input\n");
-        *err = 1;
-        return NULL;
-    }
-
-    double **result = zero_mat_raw(rows, rows, err);
-    if (!result) {
-        fprintf(stderr, "Memory Error: allocation failed\n");
-        *err = 1;
-        return NULL;
-    }
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < rows; j++) {
-            if (i == j) {
-                result[i][j] = 1;
-            }
-        } 
-    }
-    return result;
-}
+// ============ MATRIX OPERATIONS ============
 
 double **add_mat_raw(double **mat_a, double **mat_b, int rows, int cols, int *err)
 {
@@ -168,7 +172,6 @@ double **add_mat_raw(double **mat_a, double **mat_b, int rows, int cols, int *er
     return result;
 }
 
-
 double **sub_mat_raw(double **mat_a, double **mat_b, int rows, int cols, int *err)
 {
     if (!mat_a || !mat_b || rows < 0 || cols < 0){
@@ -191,7 +194,6 @@ double **sub_mat_raw(double **mat_a, double **mat_b, int rows, int cols, int *er
     } 
     return result;
 }
-
 
 double **scalar_mat_raw(double **mat, double scalar, int rows, int cols, int *err)
 {
@@ -217,7 +219,6 @@ double **scalar_mat_raw(double **mat, double scalar, int rows, int cols, int *er
             result[i][j] *= scalar;
         }
     }
-    
     return result;
 }
 
@@ -245,14 +246,12 @@ double **mul_mat_raw(double **mat_a, double **mat_b, int rows_a, int cols_a, int
             result[i][j] = 0;
             for (int k = 0; k < cols_a; k++)
             {
-                result[i][j] += mat_a[i][k]*mat_b[k][j];
+                result[i][j] += mat_a[i][k] * mat_b[k][j];
             }
         }
     }
-
     return result;
 }
-
 
 double **pow_mat_raw(double **mat, double power, int rows, int *err)
 {
@@ -288,9 +287,27 @@ double **pow_mat_raw(double **mat, double power, int rows, int *err)
         result = mul_mat_raw(result, base, rows, rows, rows, err);
         free_mat(temp, rows);
     }
-    
     return result;
 }
+
+double **trp_mat_raw(double **mat, int rows, int cols, int *err) {
+    if (!mat || rows <= 0 || cols <= 0)
+    {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return NULL;
+    }
+
+    double **trp = zero_mat_raw(cols, rows, err);
+    for (int i=0; i<rows; i++){
+        for (int j=0; j<cols; j++){
+            trp[j][i]=mat[i][j];
+        }
+    }
+    return trp;
+}
+
+// ============ DETERMINANT ============
 
 double det_mat_raw(double **mat, int rows, int *err)
 {
@@ -353,6 +370,8 @@ double det_mat_raw(double **mat, int rows, int *err)
     return det;
 }
 
+// ============ INVERSE ============
+
 double **inv_mat_raw(double **mat, int rows, int *err)
 {
     if (!mat || rows <= 0) {
@@ -377,7 +396,6 @@ double **inv_mat_raw(double **mat, int rows, int *err)
         return NULL;
     }
 
-    // initialize augmented matrix
     for (int i = 0; i < n; i++)
     {
         for (int j = 0; j < n; j++)
@@ -389,7 +407,6 @@ double **inv_mat_raw(double **mat, int rows, int *err)
         }
     }
     
-    // begin rrefing the augmented matrix
     for (int col = 0; col < n; col++)
     {
         int pivot = col;
@@ -415,8 +432,6 @@ double **inv_mat_raw(double **mat, int rows, int *err)
             aug[col] = tempRow;
         }
 
-        // make current row normalized, so pivot = 1
-
         double div = aug[col][col];
         for (int i = 0; i < n*2; i++)
         {
@@ -435,7 +450,7 @@ double **inv_mat_raw(double **mat, int rows, int *err)
     }
 
     double **result = alloc_mat(n, n);
-    if (!temp) {
+    if (!result) {
         fprintf(stderr, "Memory Error: allocation failed\n");
         *err = 1;
         return 0;
@@ -452,23 +467,7 @@ double **inv_mat_raw(double **mat, int rows, int *err)
     return result;
 }
 
-double **trp_mat_raw(double **mat, int rows, int cols, int *err) {
-    if (!mat || rows <= 0 || cols <= 0)
-    {
-        fprintf(stderr, "Matrix Error: invalid input\n");
-        *err = 1;
-        return NULL;
-    }
-
-    double **trp = zero_mat_raw(cols, rows, err);
-    for (int i=0; i<rows; i++){
-        for (int j=0; j<cols; j++){
-            trp[j][i]=mat[i][j];
-        }
-    }
-
-    return trp;
-}
+// ============ EIGENVALUES AND EIGENVECTORS (2x2) ============
 
 void print_eigen_mat_raw_2x2(double **mat, int mode, int *err){
     if (!mat||mode<1||mode>2)
@@ -534,7 +533,53 @@ void print_eigen_mat_raw_2x2(double **mat, int mode, int *err){
             printf("Eigenvector with Complex Number Currently is not Supported.\n"); 
         }
     }
-    
 }
 
+// ============ EIGENVALUES FOR ANY SIZE (3x3 and larger) ============
 
+void print_eigen_mat_raw(double **mat, int n, int mode, int *err) {
+    if (!mat || n <= 0 || mode < 1 || mode > 2) {
+        fprintf(stderr, "Matrix Error: invalid input\n");
+        *err = 1;
+        return;
+    }
+    
+    // For 2x2 matrices, use the existing function
+    if (n == 2) {
+        print_eigen_mat_raw_2x2(mat, mode, err);
+        return;
+    }
+    
+    // For 3x3 matrices
+    if (n == 3) {
+        if (mode == 1) {
+            double a = mat[0][0], b = mat[0][1], c = mat[0][2];
+            double d = mat[1][0], e = mat[1][1], f = mat[1][2];
+            double g = mat[2][0], h = mat[2][1], i_val = mat[2][2];
+            
+            double trace = a + e + i_val;
+            double det = a*(e*i_val - f*h) - b*(d*i_val - f*g) + c*(d*h - e*g);
+            double m1 = a*e - b*d;
+            double m2 = a*i_val - c*g;
+            double m3 = e*i_val - f*h;
+            double sum_minors = m1 + m2 + m3;
+            
+            printf("Eigenvalues of 3x3 matrix:\n");
+            printf("Trace = %.4f, Determinant = %.4f\n", trace, det);
+            printf("Sum of principal minors = %.4f\n", sum_minors);
+            printf("Characteristic equation: λ³ - %.4fλ² + %.4fλ - %.4f = 0\n", trace, sum_minors, det);
+            printf("(Solving cubic equation for exact eigenvalues - currently in development)\n");
+            printf("Current version supports direct calculation for 2x2 matrices only.\n");
+        } else if (mode == 2) {
+            fprintf(stderr, "Error: Eigenvectors for 3x3 matrices are not supported in this version.\n");
+            fprintf(stderr, "Current version supports eigenvector calculation for 2x2 matrices only.\n");
+            *err = 1;
+        }
+        return;
+    }
+    
+    // For matrices larger than 3x3
+    printf("Eigenvalues/Eigenvectors for %dx%d matrix:\n", n, n);
+    printf("Implementation for matrices larger than 3x3 is in development.\n");
+    printf("Current version supports direct calculation for 2x2 matrices only.\n");
+}

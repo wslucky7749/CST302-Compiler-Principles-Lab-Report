@@ -1,6 +1,8 @@
 #ifndef MAT_RAW_H
 #define MAT_RAW_H
 
+#include <stdio.h>   // ADD THIS
+
 double **alloc_mat(int rows, int cols);
 void free_mat(double **mat, int rows);
 double **cpy_mat(double **mat, int rows, int cols, int *err);
@@ -17,4 +19,6 @@ double det_mat_raw(double **mat, int rows, int *err);
 double **inv_mat_raw(double **mat, int rows, int *err);
 double **trp_mat_raw(double **mat, int rows, int cols, int *err);
 void print_eigen_mat_raw_2x2(double **mat, int mode, int *err);
+void print_eigen_mat_raw(double **mat, int n, int mode, int *err);
+
 #endif
