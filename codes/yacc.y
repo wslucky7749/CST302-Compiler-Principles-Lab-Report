@@ -53,7 +53,7 @@ void add_var(char *name, double **data, int rows, int cols) {
 
 %token <val> NUMBER
 %token <str> IDENT
-%token EIGENVAL EIGENVEC PRINT
+%token EIGENVAL EIGENVEC INVERSE PRINT
 
 %type <mat_info> matrix_expr matrix_literal row_list row
 
@@ -73,6 +73,7 @@ statement:
     | print_statement
     | eigenvalue_statement
     | eigenvector_statement
+    | inverse_statement
     | expr_statement
     | help_statement
     ;
@@ -97,11 +98,12 @@ help_statement:
         printf("  ------------------------------------------------------------------------------\n");
         printf("  7. Eigenvalue (2x2)    : EIGENVAL(A)  or  EIGENVAL([1,2;3,4])\n");
         printf("  8. Eigenvector (2x2)   : EIGENVEC(A)  or  EIGENVEC([1,2;3,4])\n");
+        printf("  9. Inverse             : INVERSE(A)  or  INVERSE([1,2;3,4])\n");
         printf("\n");
         printf("  [VARIABLE MANAGEMENT]\n");
         printf("  ------------------------------------------------------------------------------\n");
-        printf("  9. Assignment          : A = [1,2;3,4]\n");
-        printf(" 10. Print Matrix        : print(A)  or  print A\n");
+        printf(" 10. Assignment          : A = [1,2;3,4]\n");
+        printf(" 11. Print Matrix        : print(A)  or  print A\n");
         printf("\n");
         printf("  [MATRIX SIZE SUPPORT]\n");
         printf("  ------------------------------------------------------------------------------\n");
@@ -122,6 +124,7 @@ help_statement:
         printf("  > |A|                                (Matrix determinant)\n");
         printf("  > EIGENVAL(A)                        (Eigenvalues of A)\n");
         printf("  > EIGENVEC(A)                        (Eigenvectors of A)\n");
+        printf("  > INVERSE(A)                         (Inverse of A)\n");
         printf("  > |[1,2,3;4,5,6;7,8,9]|              (Determinant of 3x3 matrix)\n");
         printf("\n");
         printf("  [TIPS]\n");
@@ -129,7 +132,7 @@ help_statement:
         printf("  - Type '?' at any time to see this help message\n");
         printf("  - Press Ctrl + C to exit the program\n");
         printf("  - All matrices must have consistent row lengths (same number of columns)\n");
-        printf("  - For eigenvalues/eigenvectors, matrix must be square\n");
+        printf("  - For eigenvalues/eigenvectors/inverse, matrix must be square\n");
         printf("  - Eigenvalues for 3x3 matrices show characteristic equation (cubic solving in development)\n");
         printf("\n");
         printf("================================================================================\n");
@@ -239,6 +242,59 @@ eigenvector_statement:
         print_eigen_mat_raw($3.data, $3.rows, 2, NULL);
         free_mat($3.data, $3.rows);
         printf("\n");
+    }
+    ;
+
+inverse_statement:
+    INVERSE '(' IDENT ')' {
+        MatrixVar *var = find_var($3);
+        if (var) {
+            if (var->rows == var->cols) {
+                printf("Inverse of '%s':\n", $3);
+                double **inv = inv_mat_raw(var->data, var->rows, NULL);
+                if (inv) {
+                    print_mat(inv, var->rows, var->cols, NULL);
+                    free_mat(inv, var->rows);
+                }
+                printf("\n");
+            } else {
+                yyerror("Inverse only for square matrices");
+            }
+        } else {
+            yyerror("Undefined matrix");
+        }
+    }
+    | INVERSE IDENT {
+        MatrixVar *var = find_var($2);
+        if (var) {
+            if (var->rows == var->cols) {
+                printf("Inverse of '%s':\n", $2);
+                double **inv = inv_mat_raw(var->data, var->rows, NULL);
+                if (inv) {
+                    print_mat(inv, var->rows, var->cols, NULL);
+                    free_mat(inv, var->rows);
+                }
+                printf("\n");
+            } else {
+                yyerror("Inverse only for square matrices");
+            }
+        } else {
+            yyerror("Undefined matrix");
+        }
+    }
+    | INVERSE '(' matrix_expr ')' {
+        if ($3.rows == $3.cols) {
+            printf("Inverse of matrix:\n");
+            double **inv = inv_mat_raw($3.data, $3.rows, NULL);
+            if (inv) {
+                print_mat(inv, $3.rows, $3.cols, NULL);
+                free_mat(inv, $3.rows);
+            }
+            free_mat($3.data, $3.rows);
+            printf("\n");
+        } else {
+            yyerror("Inverse only for square matrices");
+        }
     }
     ;
 
@@ -434,6 +490,7 @@ int main() {
     printf("  |A|                               -> Matrix determinant\n");
     printf("  EIGENVAL(A)                       -> Eigenvalues of A (2x2 only)\n");
     printf("  EIGENVEC(A)                       -> Eigenvectors of A (2x2 only)\n");
+    printf("  INVERSE(A)                        -> Inverse of A\n");
     printf("  ?                                 -> Show detailed help\n");
     printf("\n");
     printf("================================================================================\n");

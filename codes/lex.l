@@ -9,6 +9,7 @@
 
 "EIGENVAL"             { return EIGENVAL; }
 "EIGENVEC"             { return EIGENVEC; }
+"INVERSE"              { return INVERSE; }
 "print"                { return PRINT; }
 
 "?"                    { return '?'; }
