@@ -567,7 +567,7 @@ void print_eigen_mat_raw(double **mat, int n, int mode, int *err) {
             printf("Eigenvalues of 3x3 matrix:\n");
             printf("Trace = %.4f, Determinant = %.4f\n", trace, det);
             printf("Sum of principal minors = %.4f\n", sum_minors);
-            printf("Characteristic equation: λ³ - %.4fλ² + %.4fλ - %.4f = 0\n", trace, sum_minors, det);
+            printf("Characteristic equation: (lambda^3) - %.4f(lambda^2) + %.4f(lambda) - %.4f = 0\n", trace, sum_minors, det);
             printf("(Solving cubic equation for exact eigenvalues - currently in development)\n");
             printf("Current version supports direct calculation for 2x2 matrices only.\n");
         } else if (mode == 2) {
